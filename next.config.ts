@@ -49,6 +49,21 @@ const nextConfig: NextConfig = {
   // desligado porque Next 16.3 + adapter + standalone quebra o onBuildComplete
   // com ENOENT next-server.js.nft.json (#96646).
   output: process.env.VERCEL ? undefined : "standalone",
+  // A interface e as Server Actions ficam na Vercel. A API da mesma
+  // release roda junto ao FFmpeg e à rede privada do Railway.
+  async rewrites() {
+    const origin = process.env.DESKCOMM_API_ORIGIN;
+    if (!process.env.VERCEL || !origin) return [];
+    const url = new URL(origin);
+    if (url.protocol !== "https:" || url.origin !== origin) {
+      throw new Error("DESKCOMM_API_ORIGIN exige uma origem HTTPS sem caminho.");
+    }
+    return {
+      beforeFiles: [{ source: "/api/:path*", destination: origin + "/api/:path*" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   /**
    * O `standalone` copia SÓ o que o file tracing detecta — e ele não detecta
    * tudo de `@swc/helpers`.
@@ -85,6 +100,7 @@ const nextConfig: NextConfig = {
    */
   outputFileTracingIncludes: {
     "/**": [
+      "./deploy/managed-stack/prod-ca-2021.crt",
       "./node_modules/.pnpm/@swc+helpers@*/node_modules/@swc/helpers/**",
       // Mesmo defeito do @swc/helpers acima: js-binding.js do @napi-rs/canvas
       // resolve o binário nativo com `require()` computado em runtime
