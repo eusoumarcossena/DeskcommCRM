@@ -46,7 +46,10 @@ de teste, aplicar schema compatível e publicar os serviços de forma coordenada
 
 O build usa heap de 8 GiB: a primeira tentativa local esgotou o limite padrão de
 4 GiB durante a checagem de tipos. Isso não desliga a verificação TypeScript.
-O resultado do build completo ainda deve ser confirmado.
+Build local com `VERCEL=1`, heap de 8 GiB e telemetria desligada: passou.
+Lint: exit 0, zero erros e 943 avisos herdados da release. Checagem completa
+de tipos em Node 22 com heap de 12 GiB: passou (exit 0). Esses testes não
+comprovam funcionamento do banco ou integrações, que ainda não estão configurados.
 
 Telemetria comunitária deve permanecer desligada (`SENTRY_DSN=off`) até uma escolha
 explícita do operador. WhatsApp e IA só são ativados depois da configuração e teste.
